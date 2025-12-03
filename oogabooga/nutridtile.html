@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NutriDTILE — MIT Dining & Wellness Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0b1020;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-strong: rgba(59, 130, 246, 0.3);
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --danger: #f97373;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --input-bg: #020617;
+      --border-subtle: #1f2937;
+      --shadow-soft: 0 24px 40px rgba(15, 23, 42, 0.7);
+      --shadow-button: 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1320px;
+      background: radial-gradient(circle at top left, #111827 0, #020617 55%, #000 100%);
+      border-radius: 28px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 40px 90px rgba(15, 23, 42, 0.9);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        max-height: none;
+      }
+    }
+
+    .sidebar {
+      padding: 24px 26px 24px 24px;
+      border-right: 1px solid rgba(31, 41, 55, 0.9);
+      background: radial-gradient(circle at 0 0, #111827 0, #020617 50%, #020617 100%);
+    }
+
+    .main {
+      padding: 24px 24px 24px 20px;
+      background: radial-gradient(circle at 100% 0, #020617 0, #020617 55%, #000 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #60a5fa 0, #1d4ed8 40%, #020617 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.8);
+      flex-shrink: 0;
+    }
+
+    .logo-pill span {
+      font-weight: 700;
+      color: white;
+    }
+
+    .title-block h1 {
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .pill-banner {
+      margin-bottom: 18px;
+      font-size: 11px;
+      color: var(--text-soft);
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.8),
+        rgba(15, 23, 42, 0.9)
+      );
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15);
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(148,163,184,0.9);
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 55%, #020617 100%);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 14px 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 6px;
+      color: rgba(209,213,219,0.95);
+    }
+
+    .input,
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(59,130,246,0.9);
+      color: #bfdbfe;
+    }
+
+    .btn-primary {
+      width: 140px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .results-panel {
+      flex: 1;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 16px 16px 16px;
+      overflow-y: auto;
+      max-height: 640px;
+    }
+
+    .result-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31,41,55,0.9);
+      background: rgba(15,23,42,0.95);
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      color: var(--text-soft);
+    }
+
+    .badge.good {
+      border-color: rgba(34,197,94,0.9);
+      background: rgba(22,163,74,0.15);
+      color: #bbf7d0;
+    }
+
+    .badge.warn {
+      border-color: rgba(248,113,113,0.9);
+      background: rgba(248,113,113,0.12);
+      color: #fecaca;
+    }
+
+    .badge.accent {
+      border-color: rgba(59,130,246,0.9);
+      background: rgba(59,130,246,0.12);
+      color: #bfdbfe;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <div class="sidebar">
+
+      <!-- HEADER -->
+      <div class="header">
+        <div class="logo-pill"><span>N</span></div>
+        <div class="title-block">
+          <h1>NutriDTILE</h1>
+          <p>MIT dining & wellness assistant (mock data)</p>
+        </div>
+      </div>
+
+      <div class="pill-banner">
+        <span class="pill-dot"></span>
+        <span>Hi! Tell me how you want to eat today — I’ll find matching meals.</span>
+      </div>
+
+      <!-- DATE + MEAL -->
+      <div class="card">
+        <div class="section-title">Date & Meal</div>
+
+        <label>Date</label>
+        <input id="dateInput" type="date" class="input" />
+
+        <label style="margin-top:12px;">Dining halls / cafés (select all that apply)</label>
+        <div class="chips" id="hallChips">
+          <div class="chip active" data-id="">Any location</div>
+        </div>
+
+        <label style="margin-top:12px;">Meal type</label>
+        <div class="chips" id="mealChips">
+          <div class="chip active" data-value="">Any</div>
+          <div class="chip" data-value="breakfast">Breakfast</div>
+          <div class="chip" data-value="lunch">Lunch</div>
+          <div class="chip" data-value="dinner">Dinner</div>
+        </div>
+      </div>
+
+      <!-- DIETARY FILTERS -->
+      <div class="card">
+        <div class="section-title">Dietary Filters</div>
+
+        <label>Diet type / preferences</label>
+        <div class="chips" id="dietChips">
+          <div class="chip" data-tag="vegan">Vegan</div>
+          <div class="chip" data-tag="vegetarian">Vegetarian</div>
+          <div class="chip" data-tag="gluten-free">Gluten-free</div>
+          <div class="chip" data-tag="halal">Halal</div>
+          <div class="chip" data-tag="kosher">Kosher</div>
+          <div class="chip" data-tag="dairy-free">Dairy-free</div>
+          <div class="chip" data-tag="nut-free">Nut-free</div>
+        </div>
+
+        <label style="margin-top:10px;">Allergens to avoid (comma-separated)</label>
+        <input id="allergenInput" class="input" placeholder="e.g., dairy, nuts, wheat">
+      </div>
+
+      <!-- NUTRITION -->
+      <div class="card">
+        <div class="section-title">Nutrition & Additional Requests</div>
+
+        <label>Per-meal protein target (g)</label>
+        <input id="proteinInput" class="input" type="number" min="0" value="25">
+
+        <label style="margin-top:10px;">Additional keywords</label>
+        <textarea id="extraKeywords" class="input" rows="2" placeholder="e.g., spicy, salmon, low calorie"></textarea>
+
+        <button id="findMealsBtn" class="btn-primary">Find meals</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="main">
+      <div class="results-header">
+        <h2>Suggestions & Breakdown</h2>
+      </div>
+
+      <div id="errorBox" class="error-text" style="display:none;"></div>
+
+      <div class="results-panel" id="resultsPanel">
+        <div id="statusLine" class="status-line">
+          Pick a date and tap <strong>Find meals</strong> to start.
+        </div>
+        <div id="resultsList"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ----------------------------------------------------------
+   LOAD MOCK DATA
+---------------------------------------------------------- */
+let mockData = null;
+
+async function loadMenuData() {
+  try {
+    const res = await fetch("nutridtile_mock_week.txt");
+    if (!res.ok) throw new Error("Failed to load file");
+    mockData = await res.json();
+
+    initHallChips();
+    document.getElementById("errorBox").style.display = "none";
+  } catch (err) {
+    document.getElementById("errorBox").textContent =
+      'Could not load menu data. Ensure "nutridtile_mock_week.txt" is next to this file.';
+    document.getElementById("errorBox").style.display = "block";
+  }
+}
+
+/* ----------------------------------------------------------
+   CHIP GROUPS
+---------------------------------------------------------- */
+function setupChipGroup(containerId, multi = false) {
+  const container = document.getElementById(containerId);
+  container.addEventListener("click", e => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+
+    if (!multi) {
+      container.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+    } else {
+      chip.classList.toggle("active");
+    }
+  });
+}
+setupChipGroup("mealChips", false);
+setupChipGroup("dietChips", true);
+
+/* ----------------------------------------------------------
+   DINING HALL MULTI-SELECT
+---------------------------------------------------------- */
+function initHallChips() {
+  const container = document.getElementById("hallChips");
+  const anyChip = container.querySelector('.chip[data-id=""]');
+
+  const halls = mockData.days[0].cafes.map(c => [c.id, c.name]);
+  halls.sort((a, b) => a[1].localeCompare(b[1]));
+
+  halls.forEach(([id, name]) => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.dataset.id = id;
+    chip.textContent = name;
+    container.appendChild(chip);
+  });
+
+  container.addEventListener("click", e => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+
+    if (chip.dataset.id === "") {
+      container.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      return;
+    }
+
+    chip.classList.toggle("active");
+    if (chip.classList.contains("active")) anyChip.classList.remove("active");
+
+    const anySelected = container.querySelectorAll('.chip[data-id]:not([data-id=""]).active').length;
+    if (!anySelected) anyChip.classList.add("active");
+  });
+}
+
+function getSelectedHallIds() {
+  const container = document.getElementById("hallChips");
+  const anyChip = container.querySelector('.chip[data-id=""]');
+
+  const selected = [...container.querySelectorAll('.chip[data-id]:not([data-id=""]).active')]
+    .map(c => c.dataset.id);
+
+  if (selected.length === 0 || anyChip.classList.contains("active")) return [];
+  return selected;
+}
+
+/* ----------------------------------------------------------
+   FILTER HELPERS
+---------------------------------------------------------- */
+function getMealType() {
+  return [...document.querySelectorAll("#mealChips .chip")]
+    .find(c => c.classList.contains("active")).dataset.value || "";
+}
+
+function getDietTags() {
+  return [...document.querySelectorAll("#dietChips .chip.active")].map(c => c.dataset.tag);
+}
+
+function parseCSV(str) {
+  return str.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+function parseKeywords(str) {
+  return str.split(/[, \n]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/* ----------------------------------------------------------
+   CORE MATCH FUNCTIONS
+---------------------------------------------------------- */
+function itemMatches(item, diets, allergens, keywords) {
+  const tags = item.tags.map(t => t.toLowerCase());
+  const itemAll = item.allergens.map(a => a.toLowerCase());
+
+  for (let t of diets) if (!tags.includes(t)) return false;
+  for (let a of allergens) if (itemAll.includes(a)) return false;
+
+  if (keywords.length) {
+    const txt = (item.name + " " + item.description).toLowerCase();
+    if (!keywords.every(k => txt.includes(k))) return false;
+  }
+
+  return true;
+}
+
+/* ----------------------------------------------------------
+   RENDER RESULTS
+---------------------------------------------------------- */
+function renderResults(matches) {
+  const panel = document.getElementById("resultsList");
+  const status = document.getElementById("statusLine");
+
+  panel.innerHTML = "";
+
+  if (!matches.length) {
+    status.innerHTML = "No meals matched those filters.";
+    return;
+  }
+
+  status.innerHTML = `Found <strong>${matches.length}</strong> item(s).`;
+
+  matches.forEach(m => {
+    const card = document.createElement("div");
+    card.className = "result-card";
+
+    card.innerHTML = `
+      <div style="font-size:13px; font-weight:600;">${m.item.name}</div>
+      <div style="font-size:11px; color:#9ca3af; margin-top:3px;">
+        ${m.hallName} • ${m.meal.type} • ${m.meal.start_time}–${m.meal.end_time}
+      </div>
+
+      <div class="badge-row" style="display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;">
+        ${m.item.nutrition?.calories ? `<span class="badge">${m.item.nutrition.calories} kcal</span>` : ""}
+        ${m.proteinLabel ? `<span class="badge ${m.proteinClass}">${m.proteinLabel}</span>` : ""}
+        ${m.item.tags.map(t => `<span class="badge">${t}</span>`).join("")}
+        ${m.item.allergens.length ? `<span class="badge warn">Allergens: ${m.item.allergens.join(", ")}</span>` : ""}
+      </div>
+
+      ${m.item.description ? `<div style="font-size:11px; color:#9ca3af; margin-top:6px;">${m.item.description}</div>` : ""}
+    `;
+
+    panel.appendChild(card);
+  });
+}
+
+/* ----------------------------------------------------------
+   FIND MEALS
+---------------------------------------------------------- */
+document.getElementById("findMealsBtn").addEventListener("click", () => {
+  if (!mockData) return;
+
+  const date = document.getElementById("dateInput").value;
+  const day = mockData.days.find(d => d.date === date);
+  const mealType = getMealType();
+  const halls = getSelectedHallIds();
+  const diets = getDietTags();
+  const allergens = parseCSV(document.getElementById("allergenInput").value);
+  const keywords = parseKeywords(document.getElementById("extraKeywords").value);
+  const proteinTarget = parseFloat(document.getElementById("proteinInput").value);
+
+  if (!day) {
+    renderResults([]);
+    document.getElementById("statusLine").innerHTML = "Date not in dataset.";
+    return;
+  }
+
+  const matches = [];
+
+  day.cafes.forEach(cafe => {
+    if (halls.length && !halls.includes(cafe.id)) return;
+
+    cafe.meals.forEach(meal => {
+      if (mealType && meal.type !== mealType) return;
+
+      meal.stations.forEach(st => {
+        st.items.forEach(item => {
+          if (!itemMatches(item, diets, allergens, keywords)) return;
+
+          let label = null;
+          let cls = "";
+
+          if (proteinTarget && item.nutrition?.protein_g) {
+            const p = item.nutrition.protein_g;
+            if (p >= proteinTarget * 0.9 && p <= proteinTarget * 1.25) {
+              label = `${p}g (on target)`;
+              cls = "good";
+            } else if (p < proteinTarget * 0.9) {
+              label = `${p}g (low)`;
+              cls = "warn";
+            } else {
+              label = `${p}g (high)`;
+              cls = "accent";
+            }
+          }
+
+          matches.push({
+            hallName: cafe.name,
+            meal,
+            item,
+            proteinLabel: label,
+            proteinClass: cls
+          });
+        });
+      });
+    });
+  });
+
+  renderResults(matches);
+});
+
+/* ----------------------------------------------------------
+   INITIALIZE
+---------------------------------------------------------- */
+window.addEventListener("load", async () => {
+  await loadMenuData();
+
+  if (mockData?.days?.length) {
+    const first = mockData.days[0].date;
+    const last = mockData.days[mockData.days.length - 1].date;
+
+    const input = document.getElementById("dateInput");
+    input.value = first;
+    input.min = first;
+    input.max = last;
+  }
+});
+</script>
+
+</body>
+</html>
